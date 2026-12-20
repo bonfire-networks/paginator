@@ -70,6 +70,15 @@ defmodule Paginator.Config do
     end
   end
 
+  @doc "Checks an encoded cursor without raising: false when it can't be decoded or was made for other fields than `cursor_fields`. Costs one decode, no query."
+  def cursor_matches_fields?(cursor, cursor_fields) do
+    cursor
+    |> Cursor.maybe_decode()
+    |> cursor_values_match_cursor_fields?(cursor_fields)
+  rescue
+    _ -> false
+  end
+
   defp cursor_values_match_cursor_fields?(nil = _cursor_values, _cursor_fields), do: true
 
   defp cursor_values_match_cursor_fields?(cursor_values, _cursor_fields)
